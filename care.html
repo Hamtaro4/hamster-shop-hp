@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>飼い方 | ハムハム王国</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .care-hero {
+    padding: 80px 28px 40px;
+    text-align: center;
+    background: radial-gradient(ellipse at center top, rgba(190,231,214,0.4) 0, transparent 60%);
+    position: relative;
+  }
+  .steps {
+    max-width: 900px;
+    margin: 40px auto;
+    padding: 0 28px;
+  }
+  .step {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 24px;
+    margin: 30px 0;
+    background: var(--white);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 6px 20px var(--shadow);
+    position: relative;
+  }
+  @media (max-width: 640px) { .step { grid-template-columns: 70px 1fr; } }
+  .step-num {
+    font-family: 'Yusei Magic', sans-serif;
+    font-size: 3.5rem;
+    color: var(--pink-deep);
+    line-height: 1;
+  }
+  .step:nth-child(even) .step-num { color: var(--mint); }
+  .step:nth-child(3n) .step-num { color: var(--lavender); }
+  .step h3 { margin: 0 0 8px; }
+  .step p { margin: 0 0 8px; color: var(--brown-soft); }
+
+  .step-ham {
+    position: absolute;
+    top: -16px;
+    right: 20px;
+    transform: rotate(10deg);
+  }
+
+  /* ケージチェックリスト */
+  .checklist {
+    background: var(--bg-alt);
+    padding: 60px 28px;
+    margin: 60px 0;
+  }
+  .checklist-inner {
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .check-item {
+    background: var(--white);
+    border-radius: 18px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    user-select: none;
+  }
+  .check-item:hover { transform: translateX(4px); }
+  .check-item .box {
+    width: 24px;
+    height: 24px;
+    border: 2.5px solid var(--brown-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-family: 'Yusei Magic', sans-serif;
+    color: transparent;
+    transition: all 0.2s ease;
+  }
+  .check-item.checked .box {
+    background: var(--pink-deep);
+    border-color: var(--pink-deep);
+    color: white;
+  }
+  .check-item.checked { text-decoration: line-through; color: var(--brown-light); }
+  .check-progress {
+    margin-top: 16px;
+    font-family: 'Yusei Magic', sans-serif;
+    color: var(--brown);
+  }
+
+  /* NG食べもの */
+  .ng-section {
+    max-width: 900px;
+    margin: 60px auto;
+    padding: 0 28px;
+  }
+  .ng-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+  }
+  @media (max-width: 640px) { .ng-grid { grid-template-columns: 1fr; } }
+  .ng-col {
+    background: var(--white);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 6px 20px var(--shadow);
+  }
+  .ng-col.good { border-top: 6px solid var(--mint); }
+  .ng-col.bad  { border-top: 6px solid #FFB8B8; }
+  .ng-col h3 { margin-top: 0; }
+  .ng-col ul { list-style: none; padding: 0; margin: 0; }
+  .ng-col li {
+    padding: 8px 0;
+    border-bottom: 1px dashed rgba(107,74,43,0.15);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ng-col li:last-child { border-bottom: none; }
+  .ng-col li .icon {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Yusei Magic', sans-serif;
+    flex-shrink: 0;
+  }
+  .good li .icon { background: var(--mint); color: var(--brown); }
+  .bad  li .icon { background: #FFD4D4; color: #A33; }
+
+  .tip-box {
+    background: var(--yellow);
+    border-radius: 24px;
+    padding: 24px 28px;
+    margin: 30px 0;
+    position: relative;
+  }
+  .tip-box::before {
+    content: 'TIP';
+    position: absolute;
+    top: -14px;
+    left: 20px;
+    background: var(--brown);
+    color: var(--cream);
+    padding: 4px 14px;
+    border-radius: 999px;
+    font-family: 'Yusei Magic', sans-serif;
+    font-size: 0.85rem;
+  }
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<section class="care-hero">
+  <span class="eyebrow">HOW TO CARE</span>
+  <h1>はじめての、いっしょぐらし</h1>
+  <p class="lead" style="margin: 0 auto;">
+    お迎えから毎日のお世話まで。<br>
+    ちっちゃな王さまと、気持ちよく暮らすためのガイド。
+  </p>
+</section>
+
+<div class="steps" data-cross="golden">
+  <div class="step">
+    <div class="step-num">01</div>
+    <div>
+      <h3>おうちを用意しよう</h3>
+      <p>ケージは<strong>45cm以上</strong>の横長タイプが◎。床材はパインではなく、アスペンや紙製が安全です。まわし車・水飲み・砂浴び場・巣箱を揃えてお迎え準備完了。</p>
+      <div><span class="tag">ケージ45cm+</span><span class="tag pink">まわし車</span><span class="tag lav">床材</span><span class="tag yellow">巣箱</span></div>
+    </div>
+    <div class="step-ham speech-host" id="step-ham-1"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">02</div>
+    <div>
+      <h3>最初の1週間は、そっと。</h3>
+      <p>お迎えした日から3〜7日は、とにかくそっとしておくのが正解。ケージに近づきすぎず、話しかけるだけ。お互いの「はじめまして」の距離を、ゆっくり縮めていきましょう。</p>
+    </div>
+    <div class="step-ham speech-host" id="step-ham-2"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">03</div>
+    <div>
+      <h3>毎日のごはんとお掃除</h3>
+      <p>ごはんは一日一回、夕方〜夜に。水はいつでも新鮮に。トイレ砂は毎日、床材は週1回、大掃除は月1回がめやすです。</p>
+    </div>
+    <div class="step-ham speech-host" id="step-ham-3"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">04</div>
+    <div>
+      <h3>おさんぽ＆ふれあいタイム</h3>
+      <p>慣れてきたら、夜にへやんぽ（部屋んぽ）タイム。最初は5分から。手のひらにひまわりの種を乗せて、じっと待つのがコツです。</p>
+    </div>
+    <div class="step-ham speech-host" id="step-ham-4"></div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">05</div>
+    <div>
+      <h3>温度管理は、命と同じ。</h3>
+      <p>ハムスターにとって<strong>20〜26℃</strong>が快適ゾーン。冬は温度計＋ヒーター、夏はエアコン必須です。5℃以下で疑似冬眠、30℃以上で熱中症の危険。</p>
+      <div class="tip-box">
+        温度は<strong>空気</strong>ではなく<strong>ケージの中の床付近</strong>を測ってね。冬、エアコン切って外出は絶対NG。
+      </div>
+    </div>
+    <div class="step-ham speech-host" id="step-ham-5"></div>
+  </div>
+</div>
+
+<!-- チェックリスト -->
+<section class="checklist">
+  <div class="checklist-inner">
+    <span class="eyebrow">お迎え前チェック</span>
+    <h2>そろえるものリスト</h2>
+    <p class="lead">タップしてチェック。全部そろったら、いよいよお迎えです。</p>
+    <div class="check-grid" id="check-grid"></div>
+    <div class="check-progress" id="check-progress">0 / 10 そろった！</div>
+  </div>
+</section>
+
+<!-- NG食べもの -->
+<section class="ng-section">
+  <span class="eyebrow" style="background:var(--mint);">食べていいもの・ダメなもの</span>
+  <h2>お皿にのせる前に、ちらっと。</h2>
+  <div class="ng-grid">
+    <div class="ng-col good">
+      <h3>◎ OKな食べもの</h3>
+      <ul>
+        <li><span class="icon">◯</span>ひまわりの種（ごほうび）</li>
+        <li><span class="icon">◯</span>キャベツ・ブロッコリー（少量）</li>
+        <li><span class="icon">◯</span>りんご（種と皮は除く）</li>
+        <li><span class="icon">◯</span>にんじん</li>
+        <li><span class="icon">◯</span>ゆでたまご（白身）</li>
+        <li><span class="icon">◯</span>ペレット（主食）</li>
+      </ul>
+    </div>
+    <div class="ng-col bad">
+      <h3>✕ あげちゃダメ</h3>
+      <ul>
+        <li><span class="icon">✕</span>チョコレート（カカオは猛毒）</li>
+        <li><span class="icon">✕</span>玉ねぎ・ねぎ・にんにく</li>
+        <li><span class="icon">✕</span>アボカド</li>
+        <li><span class="icon">✕</span>生の豆類</li>
+        <li><span class="icon">✕</span>柑橘類（胃にきつい）</li>
+        <li><span class="icon">✕</span>人間のお菓子全般</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 角のハムスター -->
+<div class="hamster-corner top-right speech-host" id="corner-tr" style="--rot:25deg;"></div>
+<div class="hamster-corner bottom-left speech-host" id="corner-bl" style="--rot:-15deg;"></div>
+
+<div id="footer-root"></div>
+
+<script src="assets/hamster.js"></script>
+<script>
+  document.getElementById('nav-root').innerHTML = renderNav('care');
+  document.getElementById('footer-root').innerHTML = renderFooter();
+
+  // 各ステップのハムスター
+  document.getElementById('step-ham-1').innerHTML = hamsterSVG('golden',   { size: 70, pose: 'sit' });
+  document.getElementById('step-ham-2').innerHTML = hamsterSVG('jangaria', { size: 70, pose: 'sleep', eyes: 'closed' });
+  document.getElementById('step-ham-3').innerHTML = hamsterSVG('pudding',  { size: 70, pose: 'sit' });
+  document.getElementById('step-ham-4').innerHTML = hamsterSVG('robo',     { size: 70, pose: 'wave' });
+  document.getElementById('step-ham-5').innerHTML = hamsterSVG('white',    { size: 70, pose: 'sit' });
+
+  // チェックリスト
+  const ITEMS = ['ケージ（45cm+）','床材','まわし車','巣箱','水飲みボトル','エサ入れ','ペレット','ひまわりの種','温度計','砂浴び場'];
+  const cg = document.getElementById('check-grid');
+  cg.innerHTML = ITEMS.map((t,i) => `<div class="check-item" data-i="${i}"><span class="box">✓</span>${t}</div>`).join('');
+  const cp = document.getElementById('check-progress');
+  cg.querySelectorAll('.check-item').forEach(el => {
+    el.addEventListener('click', () => {
+      el.classList.toggle('checked');
+      const n = cg.querySelectorAll('.check-item.checked').length;
+      cp.textContent = `${n} / ${ITEMS.length} そろった！` + (n === ITEMS.length ? ' 🎉 お迎え準備OK！' : '');
+    });
+  });
+
+  document.getElementById('corner-tr').innerHTML = hamsterSVG('kurohara', { size: 80, pose: 'peek' });
+  document.getElementById('corner-bl').innerHTML = hamsterSVG('skinny',   { size: 70, pose: 'sit' });
+
+  scatterHamsters(4);
+  attachHamsterInteractions();
+  setupCrossHamsters();
+</script>
+</body>
+</html>

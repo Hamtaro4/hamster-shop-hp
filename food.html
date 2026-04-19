@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>ハムスターフード | ハムハム王国</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Yusei+Magic&family=M+PLUS+Rounded+1c:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  .food-hero {
+    padding: 80px 28px 40px;
+    text-align: center;
+    background: radial-gradient(ellipse at center top, rgba(255,224,138,0.4) 0, transparent 60%);
+    position: relative;
+  }
+
+  /* カテゴリタブ */
+  .cat-tabs {
+    max-width: 900px;
+    margin: 30px auto 0;
+    padding: 0 28px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .cat-tab {
+    background: var(--white);
+    border: 2px solid rgba(107,74,43,0.15);
+    padding: 10px 20px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-family: 'Yusei Magic', sans-serif;
+    color: var(--brown-soft);
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .cat-tab:hover { border-color: var(--pink-deep); transform: translateY(-2px); }
+  .cat-tab.active {
+    background: var(--brown);
+    color: var(--cream);
+    border-color: var(--brown);
+  }
+  .cat-tab .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+  }
+
+  /* 商品グリッド */
+  .products {
+    max-width: 1100px;
+    margin: 30px auto 60px;
+    padding: 0 28px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 24px;
+  }
+  .product {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 6px 18px var(--shadow);
+    border: 2px solid rgba(107,74,43,0.06);
+    display: flex;
+    flex-direction: column;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+  .product:nth-child(odd) { transform: rotate(-0.4deg); }
+  .product:hover {
+    transform: translateY(-6px) rotate(0);
+    box-shadow: 0 14px 26px var(--shadow-strong);
+  }
+  .product-img {
+    height: 160px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .product h3 { margin: 0 0 4px; font-size: 1.1rem; }
+  .product .desc { font-size: 0.88rem; color: var(--brown-soft); margin: 0 0 12px; flex: 1; }
+  .product-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .product .price {
+    font-family: 'Yusei Magic', sans-serif;
+    color: var(--pink-deep);
+    font-size: 1.15rem;
+  }
+  .cart-btn {
+    background: var(--mint);
+    color: var(--brown);
+    border: none;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-family: 'Yusei Magic', sans-serif;
+    cursor: pointer;
+    box-shadow: 0 3px 0 #8FBFA6;
+    transition: all 0.1s ease;
+  }
+  .cart-btn:hover { transform: translateY(1px); box-shadow: 0 2px 0 #8FBFA6; }
+  .cart-btn.added { background: var(--pink); box-shadow: 0 3px 0 #E08AA3; }
+
+  .badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    background: var(--yellow);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-family: 'Yusei Magic', sans-serif;
+    font-size: 0.75rem;
+    z-index: 2;
+  }
+  .badge.limited { background: var(--pink-deep); color: white; }
+  .badge.popular { background: var(--mint); }
+
+  /* カート表示 */
+  .cart-float {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--brown);
+    color: var(--cream);
+    padding: 14px 22px;
+    border-radius: 999px;
+    font-family: 'Yusei Magic', sans-serif;
+    box-shadow: 0 6px 20px var(--shadow-strong);
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 60;
+    animation: bounce-in 0.3s ease;
+  }
+  .cart-float.show { display: flex; }
+  @keyframes bounce-in { from { transform: translateY(20px) scale(0.8); opacity: 0; } }
+</style>
+</head>
+<body>
+<div id="nav-root"></div>
+
+<section class="food-hero">
+  <span class="eyebrow">HAMSTER FOOD</span>
+  <h1>ごはん、えらびましょうか</h1>
+  <p class="lead" style="margin: 0 auto;">
+    主食・副菜・おやつ・おくすり。<br>
+    ハムハム王国がえらんだ、やさしいラインナップ。
+  </p>
+</section>
+
+<div class="cat-tabs" id="cat-tabs"></div>
+
+<div class="products" id="products"></div>
+
+<!-- カート -->
+<div class="cart-float" id="cart">
+  <span>🛒</span> <span id="cart-count">0</span>個、カゴに！
+</div>
+
+<!-- 角のハムスター -->
+<div class="hamster-corner top-right speech-host" id="corner-tr" style="--rot:25deg;"></div>
+<div class="hamster-corner bottom-left speech-host" id="corner-bl" style="--rot:-15deg;"></div>
+
+<div id="footer-root"></div>
+
+<script src="assets/hamster.js"></script>
+<script>
+  const CATS = [
+    { key: 'all',    name: 'すべて',   color: '#6B4A2B' },
+    { key: 'main',   name: '主食（ペレット）', color: '#FFC8D8' },
+    { key: 'seed',   name: 'ミックスシード',  color: '#FFE08A' },
+    { key: 'snack',  name: 'おやつ',  color: '#BEE7D6' },
+    { key: 'veg',    name: '野菜・乾燥',  color: '#D8CCEF' },
+    { key: 'care',   name: 'ケア用品',  color: '#FFB8B8' },
+  ];
+
+  const PRODUCTS = [
+    { name: 'ハムハム王国ペレット 300g', cat: 'main', price: '¥980', desc: 'バランス重視の主食。毎日これ一袋で栄養バッチリ。', badge: 'popular', bg: '#FFE6B8', variant: 'golden' },
+    { name: 'シニアペレット 300g',        cat: 'main', price: '¥1,080', desc: '1歳半以上のシニアさんに。やわらかめ、低脂質。', bg: '#F4F0E8', variant: 'jangaria' },
+    { name: 'ベビーペレット 200g',         cat: 'main', price: '¥880', desc: 'まだ小さい子のための、ちっちゃい粒。', bg: '#FFF1D4', variant: 'pudding' },
+    { name: 'オーガニック国産ペレット',     cat: 'main', price: '¥1,480', desc: '国産無農薬。ちょっとリッチに、安全第一で。', badge: 'new', bg: '#F5EAD2', variant: 'robo' },
+
+    { name: 'ひまわりMIX 250g',            cat: 'seed', price: '¥780', desc: 'ひまわりの種たっぷり。ごほうび専用。', badge: 'popular', bg: '#FFE08A', variant: 'golden' },
+    { name: 'さくらブレンド（春限定）',     cat: 'seed', price: '¥980', desc: '桜の花びら入り。見た目もかわいい春の限定品。', badge: 'limited', bg: '#FFD4E0', variant: 'pudding' },
+    { name: '10種ミックス 200g',            cat: 'seed', price: '¥880', desc: 'かぼちゃの種、アワ、キビなどを贅沢に10種類。', bg: '#F4D9A0', variant: 'kurohara' },
+
+    { name: 'ドライフルーツ（りんご）',     cat: 'snack', price: '¥580', desc: '国産りんごをそのまま乾燥。甘さひかえめ。', bg: '#FFD4E0', variant: 'skinny' },
+    { name: 'ミルワーム（乾燥）',           cat: 'snack', price: '¥680', desc: 'たんぱく質補給に。ロボロフスキーが大好物。', bg: '#E8DCC2', variant: 'robo' },
+    { name: 'チーズボーロ 30個',            cat: 'snack', price: '¥480', desc: 'ごほうび用の小粒クッキー。1日2個まで。', badge: 'popular', bg: '#FFF1D4', variant: 'golden' },
+    { name: 'ハチミツスティック',           cat: 'snack', price: '¥380', desc: 'カジカジ遊びにもなる、棒状おやつ。', bg: '#FFE08A', variant: 'jangaria' },
+
+    { name: '乾燥キャベツ',                 cat: 'veg', price: '¥480', desc: '水分控えめの乾燥野菜。毎日の副菜に。', bg: '#BEE7D6', variant: 'white' },
+    { name: '乾燥にんじん',                 cat: 'veg', price: '¥480', desc: 'オレンジが鮮やか、ビタミンたっぷり。', bg: '#FFD4B8', variant: 'pudding' },
+    { name: '乾燥ブロッコリー',             cat: 'veg', price: '¥580', desc: 'シニアさんの食物繊維補給にもおすすめ。', bg: '#BEE7D6', variant: 'sapphire' },
+
+    { name: '浴び砂（2kg）',                cat: 'care', price: '¥680', desc: 'きれい好きさんの砂浴びに。粒度さらさら。', bg: '#F4E8D5', variant: 'white' },
+    { name: 'かじり木（リンゴ）',           cat: 'care', price: '¥380', desc: '歯の伸びすぎ防止に。無農薬りんごの木。', bg: '#FFD4E0', variant: 'robo' },
+    { name: 'ビタミンウォーター',           cat: 'care', price: '¥780', desc: '毎日のお水に数滴。夏の暑さ対策に。', bg: '#D8CCEF', variant: 'sapphire' },
+    { name: 'あったかヒーター',             cat: 'care', price: '¥2,800', desc: '冬の床下に。過熱防止センサー付き。', badge: 'new', bg: '#FFE6B8', variant: 'kurohara' },
+  ];
+
+  document.getElementById('nav-root').innerHTML = renderNav('food');
+  document.getElementById('footer-root').innerHTML = renderFooter();
+
+  // タブ描画
+  const tabsEl = document.getElementById('cat-tabs');
+  tabsEl.innerHTML = CATS.map(c => `
+    <button class="cat-tab ${c.key==='all'?'active':''}" data-cat="${c.key}">
+      <span class="dot" style="background:${c.color}"></span>${c.name}
+    </button>
+  `).join('');
+
+  // 商品描画
+  function renderProducts(cat) {
+    const list = cat === 'all' ? PRODUCTS : PRODUCTS.filter(p => p.cat === cat);
+    const el = document.getElementById('products');
+    el.innerHTML = list.map((p, i) => `
+      <article class="product" data-i="${i}">
+        ${p.badge ? `<span class="badge ${p.badge}">${{popular:'人気',limited:'限定',new:'新商品'}[p.badge]}</span>` : ''}
+        <div class="product-img" style="background:${p.bg}">
+          ${hamsterSVG(p.variant, { size: 120, pose: i%2 ? 'wave' : 'sit' })}
+        </div>
+        <h3>${p.name}</h3>
+        <p class="desc">${p.desc}</p>
+        <div class="product-foot">
+          <span class="price">${p.price}</span>
+          <button class="cart-btn">カゴへ</button>
+        </div>
+      </article>
+    `).join('');
+    // カートボタン
+    el.querySelectorAll('.cart-btn').forEach(b => {
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cartCount++;
+        b.textContent = '入れた♡';
+        b.classList.add('added');
+        document.getElementById('cart-count').textContent = cartCount;
+        const cart = document.getElementById('cart');
+        cart.classList.add('show');
+      });
+    });
+  }
+
+  let cartCount = 0;
+  tabsEl.querySelectorAll('.cat-tab').forEach(t => {
+    t.addEventListener('click', () => {
+      tabsEl.querySelectorAll('.cat-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      renderProducts(t.dataset.cat);
+    });
+  });
+  renderProducts('all');
+
+  // 角
+  document.getElementById('corner-tr').innerHTML = hamsterSVG('golden', { size: 80, pose: 'wave' });
+  document.getElementById('corner-bl').innerHTML = hamsterSVG('jangaria', { size: 70, pose: 'peek' });
+
+  scatterHamsters(3);
+  attachHamsterInteractions();
+  setupCrossHamsters();
+</script>
+</body>
+</html>
